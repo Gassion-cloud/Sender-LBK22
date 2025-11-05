@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Global Email Hacker - SparkPost</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            background: #000;
+            position: relative;
+            overflow-x: hidden;
+            color: #00ff00;
+        }
+
+        .matrix-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+        }
+
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 255, 0, 0.02) 51%
+            );
+            background-size: 100% 4px;
+            z-index: 2;
+            pointer-events: none;
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 3;
+            max-width: 600px;
+            margin: 50px auto;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 30px;
+            border-radius: 0;
+            border: 2px solid #00ff00;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 0, 0.5),
+                inset 0 0 20px rgba(0, 255, 0, 0.1);
+            animation: borderGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 0, 0.5), inset 0 0 20px rgba(0, 255, 0, 0.1); }
+            50% { box-shadow: 0 0 40px rgba(0, 255, 0, 0.8), inset 0 0 30px rgba(0, 255, 0, 0.2); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #00ff00;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+            animation: glitch 3s infinite;
+            letter-spacing: 3px;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-2px, -2px); }
+        }
+
+        .subtitle {
+            color: #00ff00;
+            font-size: 12px;
+            margin-top: 10px;
+            opacity: 0.8;
+            letter-spacing: 2px;
+        }
+
+        .terminal-line {
+            color: #00ff00;
+            font-size: 11px;
+            margin: 5px 0;
+            opacity: 0.7;
+        }
+
+        .terminal-line::before {
+            content: '> ';
+            color: #00ff00;
+        }
+
+        .info {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            margin-bottom: 20px;
+            padding: 15px;
+            font-size: 12px;
+        }
+
+        .files-info {
+            background: rgba(255, 100, 0, 0.1);
+            border: 1px solid #ff6400;
+            color: #ff6400;
+            margin-bottom: 20px;
+            padding: 15px;
+            font-size: 12px;
+        }
+
+        .badge {
+            background: #00ff00;
+            color: #000;
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #00ff00;
+            font-size: 13px;
+            text-shadow: 0 0 5px #00ff00;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #00ff00;
+            background: rgba(0, 0, 0, 0.7);
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            background: rgba(0, 0, 0, 0.9);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5), inset 0 0 10px rgba(0, 255, 0, 0.2);
+            border-color: #00ff00;
+        }
+
+        input::placeholder {
+            color: rgba(0, 255, 0, 0.4);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #00ff00;
+            color: #000;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 3px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            background: #00cc00;
+            box-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+            border: 2px solid;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .success {
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+            border-color: #00ff00;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff0000;
+            border-color: #ff0000;
+            text-shadow: 0 0 5px #ff0000;
+        }
+
+        .optional {
+            color: rgba(0, 255, 0, 0.5);
+            font-size: 11px;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        code {
+            background: rgba(0, 255, 0, 0.1);
+            padding: 2px 5px;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 1px solid #00ff00;
+            padding: 10px;
+            font-size: 11px;
+            color: #00ff00;
+            z-index: 4;
+            text-align: center;
+        }
+
+        .typing-animation {
+            overflow: hidden;
+            border-right: 2px solid #00ff00;
+            white-space: nowrap;
+            animation: typing 3s steps(40) infinite, blink 0.75s step-end infinite;
+            display: inline-block;
+        }
+
+        @keyframes typing {
+            0%, 100% { width: 0; }
+            50% { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+    </style>
+</head>
+<body>
+    <canvas class="matrix-background" id="matrix"></canvas>
+    <div class="scanline"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>⚡ GLOBAL EMAIL SENDER ⚡</h1>
+            <div class="subtitle">SPARKPOST TRANSMISSION SYSTEM</div>
+            <div class="terminal-line">System: ONLINE | Status: ACTIVE | Encryption: AES-256</div>
+        </div>
+        
+        <div class="info">
+            <strong>🔓 ACCESS GRANTED</strong>
+            <span class="badge">MrLeBurkinabe</span>
+            <div class="terminal-line">Secure Python Gateway Initialized</div>
+        </div>
+        
+        <div class="files-info">
+            <strong>📂 REQUIRED CONFIGURATION FILES:</strong><br>
+            <div class="terminal-line">recipients.txt - Target List Database</div>
+            <div class="terminal-line">template.html - Email Payload Template</div>
+            <div class="terminal-line">API KEYS - Authentication Tokens</div>
+        </div>
+        
+        <form id="emailForm">
+            <div class="form-group">
+                <label>🚀 EMAIL SERVICE PROVIDER [REQUIRED]</label>
+                <div style="display: flex; gap: 20px; margin-top: 10px;">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="radio" name="service" value="sparkpost" checked style="width: auto; margin-right: 8px;">
+                        <span>SparkPost</span>
+                    </label>
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="radio" name="service" value="unione" style="width: auto; margin-right: 8px;">
+                        <span>UniOne</span>
+                    </label>
+                </div>
+                <div class="optional">> Select your email delivery service</div>
+            </div>
+            
+            <div class="form-group">
+                <label>👤 DISPLAY NAME [OPTIONAL]</label>
+                <input type="text" id="display_name" placeholder="Enter identity alias...">
+                <div class="optional">> Example: "Corporate Entity" or "John Smith"</div>
+            </div>
+            
+            <div class="form-group">
+                <label>📤 SENDER EMAIL [REQUIRED]</label>
+                <input type="email" id="from" placeholder="your-email@domain.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label>↩️ REPLY-TO EMAIL [OPTIONAL]</label>
+                <input type="email" id="reply_to" placeholder="reply@domain.com">
+                <div class="optional">> Responses will be sent to this address instead of sender email</div>
+            </div>
+            
+            <div class="form-group">
+                <label>📝 EMAIL SUBJECT [REQUIRED]</label>
+                <input type="text" id="subject" placeholder="Mission objective..." required>
+            </div>
+            
+            <button type="submit">⚡ EXECUTE TRANSMISSION ⚡</button>
+        </form>
+        
+        <div id="result" class="message" style="display: none;"></div>
+    </div>
+
+    <div class="status-bar">
+        <span class="typing-animation">Awaiting commands...</span>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff00';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        document.getElementById('emailForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const service = document.querySelector('input[name="service"]:checked').value;
+            const display_name = document.getElementById('display_name').value;
+            const from = document.getElementById('from').value;
+            const reply_to = document.getElementById('reply_to').value;
+            const subject = document.getElementById('subject').value;
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = '⚡ TRANSMISSION IN PROGRESS...';
+            resultDiv.className = 'message';
+            resultDiv.style.borderColor = '#00ff00';
+            resultDiv.style.color = '#00ff00';
+            
+            try {
+                const response = await fetch('/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ service, display_name, from, reply_to, subject })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.textContent = '✅ MISSION COMPLETE: ' + data.message;
+                    resultDiv.className = 'message success';
+                    document.getElementById('emailForm').reset();
+                } else {
+                    resultDiv.textContent = '❌ ERROR DETECTED: ' + data.error;
+                    resultDiv.className = 'message error';
+                }
+            } catch (error) {
+                resultDiv.textContent = '❌ CONNECTION LOST: Server Unreachable';
+                resultDiv.className = 'message error';
+            }
+        });
+    </script>
+</body>
+</html>
